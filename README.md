@@ -13,8 +13,8 @@ Prometheus exporter written in Go for **vCenter 8.x** and **vCenter 9.x (VCF 9 /
 It exposes the full state of the vSphere infrastructure — resources, health, alarms —
 for dashboards (Grafana) **and** alerting (Prometheus / Alertmanager).
 
-- Go 1.25, **govmomi v0.56.0** (vim25 API 9.1), client_golang 1.23
-- Single static binary, no system dependencies, 100 % offline build (`vendor/`)
+- Go 1.26 or later, **govmomi v0.56.0** (vim25 API 9.1), client_golang 1.23
+- Single static binary, no system dependencies
 - Multi-vCenter (8 and 9 side by side), background collection with a cache: a Prometheus scrape never triggers a call to vCenter
 - Ships with 78 tested alerting rules and a Grafana dashboard
 - Optional [pryorda/vmware_exporter compatibility](#migrating-from-pryordavmware_exporter): same metric names and labels, so existing dashboards keep working
@@ -104,32 +104,21 @@ parallelism (`max_concurrency`). Alarms are read in **a single request**
 
 ## Installation
 
-Dependencies can come from the repository or from the Internet, chosen at build time with `DEPS`:
-
 ```bash
-# On a machine with Go >= 1.25
-make build                 # -> dist/vmware_exporter (Linux amd64, static), from vendor/: no network needed
-make build DEPS=online     # same, modules downloaded from the Go proxy and checked against go.sum
-make build-windows         # -> dist/vmware_exporter.exe (DEPS works the same way)
+# On a machine with Go >= 1.26
+make build                 # -> dist/vmware_exporter (Linux amd64, static)
+make build-windows         # -> dist/vmware_exporter.exe
 ```
-
-- `DEPS=vendor` (default) builds with `-mod=vendor`: everything comes from `vendor/`, which
-  suits air-gapped environments.
-- `DEPS=online` builds with `-mod=readonly`: `vendor/` is ignored and modules are downloaded
-  from `proxy.golang.org` (or `$GOPROXY`); `go.mod` / `go.sum` are never modified.
-- Without make: `go build -mod=vendor ./cmd/vmware_exporter` or `go build -mod=readonly ./cmd/vmware_exporter`.
-- After changing dependencies, `make vendor` refreshes `vendor/` (needs network access).
 
 The exporter can also be built with [promu](https://github.com/prometheus/promu), the build tool
 of the official Prometheus exporters, configured in [.promu.yml](.promu.yml); the version comes
 from the `VERSION` file:
 
 ```bash
-promu build                          # ./vmware_exporter, from vendor/ (no network needed)
-GOFLAGS=-mod=readonly promu build    # modules downloaded from the Go proxy
+promu build                          # ./vmware_exporter
 promu tarball --prefix dist .        # dist/vmware_exporter-<version>.linux-amd64.tar.gz
 promu crossbuild                     # linux/amd64, linux/arm64, windows/amd64 (needs Docker)
-make promu [DEPS=online]             # same as the first two, through make
+make promu                           # same as promu build, through make
 make promu-tarball                   # build + release tarball in dist/
 ```
 
@@ -155,8 +144,15 @@ systemctl daemon-reload && systemctl enable --now vmware_exporter
 curl -s localhost:9272/metrics | grep '^vmware_up'
 ```
 
-Container image (optional): `docker build -t vmware_exporter:$(cat VERSION) .` (built from `vendor/`;
-add `--build-arg GO_MOD=readonly` to download modules instead).
+Container image (linux/amd64 and arm64), published on ghcr.io with each release:
+
+```bash
+docker run -d -p 9272:9272 -v /etc/vmware_exporter:/etc/vmware_exporter:ro \
+  ghcr.io/jsguyot/vmware_exporter:latest
+```
+
+The process runs as UID 65532, which must be able to read the mounted files. To build it
+yourself: `docker build -t vmware_exporter:$(cat VERSION) .`
 
 ### Upgrading from 1.x (`vmware-exporter` → `vmware_exporter`)
 
@@ -531,7 +527,6 @@ hack/vcsim/              simulated vCenter (8.x / 9.x) for testing
 docs/METRICS.md          metrics reference
 docs/ALERTS.md           each alert explained, compared with what vCenter shows
 docs/images/             dashboard screenshots (simulated vCenter)
-vendor/                  dependencies (offline build, make build; DEPS=online ignores it)
 ```
 
 ## Development workflow
@@ -539,10 +534,10 @@ vendor/                  dependencies (offline build, make build; DEPS=online ig
 - Development happens on the `dev` branch; `main` is protected and only receives changes
   through pull requests from `dev` whose CI checks pass.
 - CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push and pull request:
-  lint, Go tests, `vendor/` consistency, builds with `DEPS=vendor` and `DEPS=online`, promu
+  lint, security scans, Go tests, builds, promu
   release archives, promtool rule checks and tests, dashboard generator sync, Docker image.
 - Dependabot ([.github/dependabot.yml](.github/dependabot.yml)) proposes weekly updates of the
-  Go modules (with `vendor/` regenerated), GitHub Actions and the Docker base image, on `dev`.
+  Go modules, GitHub Actions and the Docker base image, on `dev`.
 - Releases: set the version in `VERSION`, add its entry to [CHANGELOG.md](CHANGELOG.md)
   (checked by `promu check changelog`), merge into `main`, then push the matching tag
   (`git tag v$(cat VERSION) && git push origin v$(cat VERSION)`). The release workflow builds the archives

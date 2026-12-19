@@ -1,3 +1,17 @@
+## main / unreleased
+
+* [SECURITY] `golang.org/x/net` 0.65.0 (reachable HTTP/2 denial-of-service fixes); releases and the
+  Docker image are built with a supported Go release. Building now requires Go 1.26.
+* [SECURITY] A target repeated in `?target=` is answered once: it could be used to exhaust the
+  exporter's CPU and memory.
+* [SECURITY] The REST client no longer follows redirects, which would send the session token along.
+* [SECURITY] Idle HTTP connections are closed after 2 minutes.
+* [CHANGE] `vendor/` is removed: builds download the modules from the Go proxy, checked against
+  `go.sum`. The `DEPS` make variable and the `GO_MOD` Docker build argument are gone.
+* [ENHANCEMENT] Multi-arch Docker image published to ghcr.io with each release.
+* [ENHANCEMENT] CI runs govulncheck, golangci-lint (gosec) and Trivy; releases ship an SBOM and a
+  build provenance attestation.
+
 ## 2.1.0 / 2026-11-18
 
 * [CHANGE] `VMwareHostNetworkDrops` fires above 0.5% of packets dropped (was a fixed 100 packets
