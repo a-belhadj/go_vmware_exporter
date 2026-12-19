@@ -134,7 +134,7 @@ var envRe = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
 
 // Load reads the file, interpolates ${VAR}, applies defaults and validates.
 func Load(path string) (*Config, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(path) //nolint:gosec // path chosen by the operator
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %w", path, err)
 	}
@@ -484,7 +484,7 @@ func ParseVCURL(s string) (*url.URL, error) {
 }
 
 func readSecret(path string) (string, error) {
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(path) //nolint:gosec // path chosen by the operator
 	if err != nil {
 		return "", fmt.Errorf("reading secret %s: %w", path, err)
 	}

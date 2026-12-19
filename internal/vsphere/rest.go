@@ -50,7 +50,11 @@ func NewREST(cfg *config.Target) (*RESTClient, error) {
 	tr.TLSClientConfig = tc
 	return &RESTClient{
 		base: base, user: cfg.Username, pass: cfg.Password,
-		http: &http.Client{Transport: tr, Timeout: cfg.Timeout},
+		http: &http.Client{
+			Transport: tr, Timeout: cfg.Timeout,
+			// Go would forward the session header to the redirect target, whatever the host.
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
 	}, nil
 }
 
@@ -64,7 +68,7 @@ func (r *RESTClient) login(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	body, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 	if res.StatusCode != http.StatusCreated && res.StatusCode != http.StatusOK {
 		return fmt.Errorf("POST /api/session: %s", res.Status)
@@ -115,7 +119,7 @@ func (r *RESTClient) do(ctx context.Context, method, path string, data []byte, o
 			return err
 		}
 		body, _ := io.ReadAll(io.LimitReader(res.Body, 16<<20))
-		res.Body.Close()
+		_ = res.Body.Close()
 		switch {
 		case res.StatusCode == http.StatusUnauthorized:
 			r.token = ""
@@ -143,7 +147,7 @@ func (r *RESTClient) Logout(ctx context.Context) {
 	if err == nil {
 		req.Header.Set("vmware-api-session-id", r.token)
 		if res, err := r.http.Do(req); err == nil {
-			res.Body.Close()
+			_ = res.Body.Close()
 		}
 	}
 	r.token = ""

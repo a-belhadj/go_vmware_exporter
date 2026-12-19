@@ -486,6 +486,14 @@ func TestLookup(t *testing.T) {
 			t.Errorf("Lookup(%q) = %q, want %q", s, got, want)
 		}
 	}
+
+	sub, unknown := e.Select([]string{"vc8-site-a", "VC8-SITE-A", "vcenter-a.example.local", "vcf9-mgmt"})
+	if unknown != "" || len(sub.Targets) != 2 {
+		t.Errorf("Select with repeated names: unknown %q, %d targets, want 2", unknown, len(sub.Targets))
+	}
+	if _, unknown := e.Select([]string{"vc8-site-a", "nope"}); unknown != "nope" {
+		t.Errorf("Select unknown = %q, want nope", unknown)
+	}
 }
 
 // TestPryordaCompat checks the pryorda/vmware_exporter compatible series:

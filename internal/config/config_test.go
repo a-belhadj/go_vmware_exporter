@@ -57,7 +57,7 @@ targets:
 }
 
 func TestParseErrors(t *testing.T) {
-	cases := map[string]string{
+	cases := map[string]string{ //nolint:gosec // dummy credentials
 		"no target":              `listen_address: ":1"`,
 		"no password":            "targets: [{name: a, url: x, username: u}]",
 		"interval":               "targets: [{name: a, url: x, username: u, password: p, interval: 5s}]",

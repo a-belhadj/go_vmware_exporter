@@ -107,7 +107,7 @@ func (t *Target) Start(ctx context.Context) {
 		for {
 			select {
 			case <-ctx.Done():
-				lctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 				t.client.Logout(lctx)
 				cancel()
 				return
@@ -269,6 +269,25 @@ func (e *Exporter) Lookup(s string) *Target {
 		}
 	}
 	return nil
+}
+
+// Select returns an exporter restricted to the named targets, each one once: a
+// repeated name would multiply the cost of a scrape. unknown is the first name
+// matching no target.
+func (e *Exporter) Select(names []string) (sub *Exporter, unknown string) {
+	sub = &Exporter{}
+	seen := map[*Target]bool{}
+	for _, s := range names {
+		t := e.Lookup(s)
+		if t == nil {
+			return nil, s
+		}
+		if !seen[t] {
+			seen[t] = true
+			sub.Targets = append(sub.Targets, t)
+		}
+	}
+	return sub, ""
 }
 
 // Describe declares nothing: "unchecked" collector (dynamic series).

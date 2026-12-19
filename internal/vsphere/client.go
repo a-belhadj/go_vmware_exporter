@@ -134,7 +134,7 @@ func mergeTLS(dst, src *tls.Config) *tls.Config {
 		return src
 	}
 	dst.MinVersion = src.MinVersion
-	dst.InsecureSkipVerify = src.InsecureSkipVerify
+	dst.InsecureSkipVerify = src.InsecureSkipVerify //nolint:gosec // copies the user's explicit choice
 	if src.RootCAs != nil {
 		dst.RootCAs = src.RootCAs
 	}
@@ -213,7 +213,7 @@ func CertificateExpiry(ctx context.Context, cfg *config.Target) (time.Time, erro
 	if err != nil {
 		return time.Time{}, err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	st := conn.(*tls.Conn).ConnectionState()
 	if len(st.PeerCertificates) == 0 {
 		return time.Time{}, fmt.Errorf("no certificate presented")

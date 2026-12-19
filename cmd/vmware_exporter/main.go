@@ -88,14 +88,10 @@ func main() {
 			all.ServeHTTP(w, r)
 			return
 		}
-		sub := &collector.Exporter{}
-		for _, s := range names {
-			t := exp.Lookup(s)
-			if t == nil {
-				http.Error(w, fmt.Sprintf("unknown target %q: not in the configuration", s), http.StatusNotFound)
-				return
-			}
-			sub.Targets = append(sub.Targets, t)
+		sub, unknown := exp.Select(names)
+		if sub == nil {
+			http.Error(w, fmt.Sprintf("unknown target %q: not in the configuration", unknown), http.StatusNotFound)
+			return
 		}
 		sreg := prometheus.NewRegistry()
 		sreg.MustRegister(sub)
@@ -129,11 +125,11 @@ func main() {
 			fmt.Fprintf(&b, `<li><a href="%s/%s">%s</a> (interval %s)</li>`,
 				perTarget, url.PathEscape(t.Name), html.EscapeString(t.Name), t.Interval)
 		}
-		fmt.Fprintf(w, `<html><head><title>VMware Exporter</title></head><body><h1>VMware Exporter %s</h1>
+		_, _ = fmt.Fprintf(w, `<html><head><title>VMware Exporter</title></head><body><h1>VMware Exporter %s</h1>
 <p><a href="%s">Metrics (all vCenters)</a></p><ul>%s</ul></body></html>`, version, cfg.TelemetryPath, b.String())
 	})
 
-	srv := &http.Server{Addr: cfg.ListenAddress, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: cfg.ListenAddress, Handler: mux, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
 	go func() {
 		<-ctx.Done()
 		sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

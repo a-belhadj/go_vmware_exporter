@@ -36,10 +36,10 @@ func collectVSAN(ctx context.Context, r *Run) error {
 	if err != nil {
 		return err
 	}
-	if err := vc.Client.UseServiceVersion(vsan.Namespace); err != nil || vc.Client.Version == "" {
+	if err := vc.UseServiceVersion(vsan.Namespace); err != nil || vc.Version == "" {
 		// Without a version the SOAPAction would be "urn:vsan/" (rejected): fall back to the negotiated vim25 version.
-		vc.Client.Version = r.Vim.Client.Version
-		r.Log.Warn("vSAN endpoint version not negotiated, falling back to vim25 version", "err", err, "version", vc.Client.Version)
+		vc.Version = r.Vim.Version
+		r.Log.Warn("vSAN endpoint version not negotiated, falling back to vim25 version", "err", err, "version", vc.Version)
 	}
 	var firstErr error
 	for _, c := range targets {
