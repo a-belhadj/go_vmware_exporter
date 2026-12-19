@@ -18,41 +18,35 @@ jobs:
     name: Go lint and tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable # releases ship this stdlib; go.mod only sets the minimum
+          check-latest: true
       - run: make lint
       - run: make test
-      - name: vendor/ matches go.mod / go.sum
-        run: |
-          go mod vendor
-          git diff --exit-code -- vendor
-
   build:
-    name: Build (DEPS=${{ matrix.deps }})
+    name: Build
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        deps: [vendor, online]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
-      - run: make build DEPS=${{ matrix.deps }}
-      - run: make build-windows DEPS=${{ matrix.deps }}
+          go-version: stable # releases ship this stdlib; go.mod only sets the minimum
+          check-latest: true
+      - run: make build
+      - run: make build-windows
       - run: dist/vmware_exporter -version
 
   promu:
     name: promu release archives
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable # releases ship this stdlib; go.mod only sets the minimum
+          check-latest: true
       - run: go install github.com/prometheus/promu@${PROMU_VERSION}
       - run: make release-tarballs
       - run: ls -l .tarballs && cat .tarballs/sha256sums.txt
@@ -61,7 +55,7 @@ jobs:
     name: Alerting rules and dashboard
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install promtool
         run: |
           curl -sSfL "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz" \
@@ -80,13 +74,9 @@ jobs:
           test -z "$(git status --porcelain -- deploy/grafana)"
 
   docker:
-    name: Docker image (GO_MOD=${{ matrix.go_mod }})
+    name: Docker image
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        go_mod: [vendor, readonly]
     steps:
-      - uses: actions/checkout@v7
-      - run: docker build --build-arg GO_MOD=${{ matrix.go_mod }} -t vmware_exporter:ci .
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t vmware_exporter:ci .
       - run: docker run --rm vmware_exporter:ci -version

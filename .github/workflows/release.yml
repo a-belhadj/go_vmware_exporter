@@ -18,10 +18,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable # releases ship this stdlib; go.mod only sets the minimum
+          check-latest: true
       - name: Tag matches the VERSION file
         id: tag
         run: |
@@ -60,3 +61,4 @@ jobs:
           [ "${{ steps.tag.outputs.prerelease }}" = true ] && flags+=(--prerelease)
           gh release create "${GITHUB_REF_NAME}" .tarballs/* --verify-tag "${flags[@]}" \
             --notes-file .release-notes.md --title "${GITHUB_REF_NAME}"
+

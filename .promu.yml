@@ -1,10 +1,9 @@
 # Build with promu (https://github.com/prometheus/promu), like the official exporters:
-#   promu build                     -> ./vmware_exporter (from vendor/, no network)
-#   GOFLAGS=-mod=readonly promu build  -> modules downloaded from the Go proxy
+#   promu build                     -> ./vmware_exporter
 #   promu crossbuild && promu crossbuild tarballs   (needs Docker)
 # The version comes from the VERSION file.
 go:
-  version: 1.25
+  version: "1.27"
   cgo: false
 repository:
   path: github.com/JSGUYOT/vmware_exporter

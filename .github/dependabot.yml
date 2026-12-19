@@ -5,7 +5,6 @@ updates:
   - package-ecosystem: gomod
     directory: /
     target-branch: dev
-    vendor: true          # vendor/ is regenerated in the same pull request
     schedule:
       interval: weekly
     groups:
