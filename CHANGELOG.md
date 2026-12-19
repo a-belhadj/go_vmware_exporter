@@ -8,6 +8,9 @@
 * [SECURITY] Idle HTTP connections are closed after 2 minutes.
 * [CHANGE] `vendor/` is removed: builds download the modules from the Go proxy, checked against
   `go.sum`. The `DEPS` make variable and the `GO_MOD` Docker build argument are gone.
+* [CHANGE] VM series carry `vm_uuid` (BIOS UUID) and `vm_instance_uuid`: their identity changes once
+  on upgrade. Both names, `host_moid` and `host_uuid` can no longer be used in `extra_labels`.
+* [ENHANCEMENT] `vmware_host_info` carries `host_moid` and `host_uuid`.
 * [ENHANCEMENT] Multi-arch Docker image (Debian 13 distroless base) published to ghcr.io with each release.
 * [ENHANCEMENT] CI runs govulncheck, golangci-lint (gosec) and Trivy; releases ship an SBOM and a
   build provenance attestation.

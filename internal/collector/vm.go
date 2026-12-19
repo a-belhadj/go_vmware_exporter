@@ -78,7 +78,9 @@ func collectVMs(ctx context.Context, r *Run) error {
 		// Stable labels: host/cluster change on every vMotion and would break
 		// series continuity and alert "for:" durations. They are carried only
 		// by vmware_vm_info (join on(vcenter, vm_moid)).
-		l := L{"dc_name", dc, "vm_name", vm.Name, "vm_moid", vm.Self.Value, "folder_name", r.Topo.FolderOf(vm.Parent)}
+		l := L{"dc_name", dc, "vm_name", vm.Name, "vm_moid", vm.Self.Value,
+			"vm_uuid", vm.Summary.Config.Uuid, "vm_instance_uuid", vm.Summary.Config.InstanceUuid,
+			"folder_name", r.Topo.FolderOf(vm.Parent)}
 		if *r.Cfg.Collectors.Tags {
 			r.vmLabels[vm.Self.Value] = l
 		}

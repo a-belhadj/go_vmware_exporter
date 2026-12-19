@@ -80,16 +80,16 @@ func collectHosts(ctx context.Context, r *Run) error {
 			s.Gauge(n("host_ha_state"), "State of the host HA agent (FDM), value 1 for the current state.", 1, append(append(L{}, l...), "state", das.State))
 		}
 
-		info := L{"dc_name", dc, "cluster_name", cl, "host_name", h.Name}
+		info := L{"dc_name", dc, "cluster_name", cl, "host_name", h.Name, "host_moid", h.Self.Value}
 		if p := h.Summary.Config.Product; p != nil {
 			info = append(info, "version", p.Version, "build", p.Build, "product", p.FullName)
 		} else {
 			info = append(info, "version", "", "build", "", "product", "")
 		}
 		if hw := h.Summary.Hardware; hw != nil {
-			info = append(info, "vendor", hw.Vendor, "model", hw.Model, "cpu_model", hw.CpuModel)
+			info = append(info, "vendor", hw.Vendor, "model", hw.Model, "cpu_model", hw.CpuModel, "host_uuid", hw.Uuid)
 		} else {
-			info = append(info, "vendor", "", "model", "", "cpu_model", "")
+			info = append(info, "vendor", "", "model", "", "cpu_model", "", "host_uuid", "")
 		}
 		bios := ""
 		if h.Hardware != nil && h.Hardware.BiosInfo != nil {

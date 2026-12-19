@@ -239,6 +239,17 @@ func TestCompatibilityMatrix(t *testing.T) {
 			if len(vi) != 1 || label(vi[0], "cluster_name") != "DC0_C0" || label(vi[0], "host_name") == "" {
 				t.Errorf("vmware_vm_info must carry cluster_name/host_name: %v", vi)
 			}
+			for name, labels := range map[string][]string{
+				"vmware_vm_power_status":                     {"vm_uuid", "vm_instance_uuid"},
+				"vmware_vm_perf_cpu_ready_summation_seconds": {"vm_uuid", "vm_instance_uuid"},
+				"vmware_host_info":                           {"host_moid", "host_uuid"},
+			} {
+				for _, l := range labels {
+					if m := g.fams[name].GetMetric(); len(m) == 0 || label(m[0], l) == "" {
+						t.Errorf("%s: label %s missing or empty", name, l)
+					}
+				}
+			}
 			for _, name := range []string{"vmware_host_info", "vmware_datastore_capacity_bytes", "vmware_cluster_overall_status"} {
 				for _, m := range g.fams[name].GetMetric() {
 					for _, old := range []string{"host", "cluster", "datacenter", "datastore", "vm"} {

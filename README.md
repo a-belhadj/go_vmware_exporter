@@ -78,11 +78,14 @@ Status convention: `0 = gray/unknown, 1 = green, 2 = yellow, 3 = red`.
 Inventory labels: `dc_name`, `cluster_name`, `host_name`, `ds_name`, `vm_name` (the same names as
 pryorda/vmware_exporter).
 
-VM series are identified by `vcenter`, `dc_name`, `folder_name`, `vm_name` and `vm_moid` only
+VM series are identified by `vcenter`, `dc_name`, `folder_name`, `vm_name`, `vm_moid`,
+`vm_uuid` (BIOS UUID) and `vm_instance_uuid` only
 (`folder_name` = name of the VM's folder, `""` at the datacenter root VM folder or in a vApp):
 `host_name` and `cluster_name` change on every vMotion and would break graph continuity and
 alert `for` durations. They are carried by `vmware_vm_info`, to be joined when needed:
 `vmware_vm_cpu_usage_mhz * on(vcenter, vm_moid) group_left(cluster_name, host_name) vmware_vm_info`.
+
+Hosts carry `host_moid` and `host_uuid` (hardware UUID) on `vmware_host_info`.
 
 ## Architecture
 
